@@ -54,7 +54,8 @@ type Instance struct {
 	cmd    *exec.Cmd
 	cmdOut io.ReadCloser
 
-	lock sync.Mutex
+	lock               sync.Mutex
+	stopResultsWatcher chan struct{}
 }
 
 func (s *Instance) GetID() string {
@@ -90,6 +91,9 @@ func (s *Instance) Start() error {
 	logrus.WithField("server_id", s.GetID()).WithField("pid", s.GetProcessID()).Info("acc server started")
 
 	event.EmmitEventInstanceStarted(s.ToEIB())
+
+	s.stopResultsWatcher = make(chan struct{})
+	go s.watchResults(s.stopResultsWatcher)
 
 	go s.wait()
 
@@ -331,6 +335,8 @@ func (s *Instance) wait() {
 	}
 
 	_ = s.cmdOut.Close()
+
+	close(s.stopResultsWatcher)
 
 	event.EmmitEventInstanceStopped(s.ToEIB())
 }

@@ -25,6 +25,7 @@ var validEvents = map[string]struct{}{
 	"instance_live_session_changed":       {},
 	"instance_live_chat":                  {},
 	"instance_live_ping_spike":            {},
+	"instance_session_results":            {},
 }
 var clients []*client
 
