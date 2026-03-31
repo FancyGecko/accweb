@@ -41,6 +41,7 @@ type SessionCar struct {
 	CarGuid     int64           `json:"carGuid"`
 	TeamGuid    int64           `json:"teamGuid"`
 	Drivers     []SessionDriver `json:"drivers"`
+	BallastKg   int             `json:"ballastKg,omitempty"`
 	Restrictor  float64         `json:"restrictor,omitempty"`
 }
 
