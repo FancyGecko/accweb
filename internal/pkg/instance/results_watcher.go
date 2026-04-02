@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/assetto-corsa-web/accweb/internal/pkg/event"
+	"github.com/assetto-corsa-web/accweb/internal/pkg/helper"
 	"github.com/sirupsen/logrus"
 )
 
@@ -63,6 +64,8 @@ func (s *Instance) scanAndEmitResults(startTime time.Time, seen map[string]struc
 			logrus.WithError(err).WithField("file", name).Warn("failed to read result file")
 			continue
 		}
+
+		data = helper.NormalizeEncoding(data)
 
 		var results event.SessionResultData
 		if err := json.Unmarshal(data, &results); err != nil {

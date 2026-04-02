@@ -19,6 +19,15 @@ func NormalizeEncoding(src []byte) []byte {
 		return src
 	}
 
+	// Check for UTF-16 (LE/BE) without BOM before the utf8.Valid fast path:
+	// ASCII-only UTF-16 LE passes utf8.Valid (every byte is in 0x00–0x7F),
+	// so we must detect it first.
+	if looksLikeUTF16(src) {
+		if decoded, ok := tryDecodeUTF16WithoutBOM(src); ok && utf8.Valid(decoded) {
+			return decoded
+		}
+	}
+
 	// Fast path: valid UTF-8
 	if utf8.Valid(src) {
 		// However it might contain escaped sequences \xNN literally; try to unescape if present
@@ -28,13 +37,6 @@ func NormalizeEncoding(src []byte) []byte {
 			}
 		}
 		return src
-	}
-
-	// Heuristic: UTF-16 (LE/BE) without BOM (look for zero bytes pattern)
-	if looksLikeUTF16(src) {
-		if decoded, ok := tryDecodeUTF16WithoutBOM(src); ok && utf8.Valid(decoded) {
-			return decoded
-		}
 	}
 
 	// Try Windows-1252 (superset of Latin-1 with common accented chars)
